@@ -1,0 +1,104 @@
+<!-- templates/jobs/dashboard_applicant.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container dashboard">
+    <div class="dashboard-header">
+        <h1 class="page-title">Applicant Dashboard</h1>
+        <a href="{% url 'jobs:job_list' %}" class="btn btn-primary">Browse Jobs</a>
+    </div>
+    
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <div class="stat-number">{{ applications|length }}</div>
+            <div class="stat-label">Total Applications</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ pending_applications|length }}</div>
+            <div class="stat-label">Pending Applications</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ accepted_applications|length }}</div>
+            <div class="stat-label">Accepted Applications</div>
+        </div>
+    </div>
+    
+    <div class="dashboard-section">
+        <div class="section-header">
+            <h2 class="section-title">Your Applications</h2>
+            <div class="filter-bar">
+                <select class="filter-select" id="status-filter">
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="reviewed">Reviewed</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="accepted">Accepted</option>
+                </select>
+            </div>
+        </div>
+        
+        {% if applications %}
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>Job Title</th>
+                    <th>Company</th>
+                    <th>Applied Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for application in applications %}
+                <tr data-status="{{ application.status }}">
+                    <td><a href="{% url 'jobs:job_detail' application.job.pk %}">{{ application.job.title }}</a></td>
+                    <td>{{ application.job.company }}</td>
+                    <td>{{ application.applied_at|date:"M d, Y" }}</td>
+                    <td>
+                        <span class="status-badge status-{{ application.status }}">
+                            {{ application.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{{ application.resume.url }}" class="action-btn view-btn" target="_blank">View Resume</a>
+                            <a href="{% url 'jobs:withdraw_application' application.pk %}" class="action-btn delete-btn">Withdraw</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-file-alt"></i>
+            <h3>No Applications Yet</h3>
+            <p>You haven't applied to any jobs yet. Browse available jobs and apply to get started!</p>
+            <a href="{% url 'jobs:job_list' %}" class="btn btn-primary">Browse Jobs</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Status filter functionality
+    const statusFilter = document.getElementById('status-filter');
+    if (statusFilter) {
+        statusFilter.addEventListener('change', function() {
+            const status = this.value;
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                if (status === 'all' || row.getAttribute('data-status') === status) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

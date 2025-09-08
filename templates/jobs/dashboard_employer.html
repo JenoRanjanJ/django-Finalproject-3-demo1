@@ -1,0 +1,186 @@
+<!-- templates/jobs/dashboard_employer.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container dashboard">
+    <div class="dashboard-header">
+        <h1 class="page-title">Employer Dashboard</h1>
+        <div>
+            <a href="{% url 'jobs:job_create' %}" class="btn btn-primary">Post New Job</a>
+            <a href="{% url 'jobs:employer_profile' %}" class="btn btn-secondary">Edit Profile</a>
+        </div>
+    </div>
+    
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <div class="stat-number">{{ jobs|length }}</div>
+            <div class="stat-label">Active Jobs</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ applications|length }}</div>
+            <div class="stat-label">Total Applications</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ pending_applications|length }}</div>
+            <div class="stat-label">Pending Applications</div>
+        </div>
+    </div>
+    
+    <div class="tab-navigation">
+        <button class="tab-button active" data-tab="jobs">My Jobs</button>
+        <button class="tab-button" data-tab="applications">Applications</button>
+    </div>
+    
+    <div class="tab-content active" id="jobs-tab">
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2 class="section-title">Your Posted Jobs</h2>
+            </div>
+            
+            {% if jobs %}
+            <table class="dashboard-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Location</th>
+                        <th>Posted Date</th>
+                        <th>Applications</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in jobs %}
+                    <tr>
+                        <td><a href="{% url 'jobs:job_detail' job.pk %}">{{ job.title }}</a></td>
+                        <td>{{ job.location }}</td>
+                        <td>{{ job.created_at|date:"M d, Y" }}</td>
+                        <td>{{ job.application_set.count }}</td>
+                        <td>
+                            <span class="status-badge {% if job.is_active %}status-accepted{% else %}status-rejected{% endif %}">
+                                {% if job.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{% url 'jobs:job_update' job.pk %}" class="action-btn edit-btn">Edit</a>
+                                <a href="{% url 'jobs:job_delete' job.pk %}" class="action-btn delete-btn">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-briefcase"></i>
+                <h3>No Jobs Posted</h3>
+                <p>You haven't posted any jobs yet. Get started by posting your first job!</p>
+                <a href="{% url 'jobs:job_create' %}" class="btn btn-primary">Post a Job</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="tab-content" id="applications-tab">
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2 class="section-title">Applications Received</h2>
+                <div class="filter-bar">
+                    <select class="filter-select" id="status-filter">
+                        <option value="all">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="reviewed">Reviewed</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="accepted">Accepted</option>
+                    </select>
+                </div>
+            </div>
+            
+            {% if applications %}
+            <table class="dashboard-table">
+                <thead>
+                    <tr>
+                        <th>Applicant</th>
+                        <th>Job Title</th>
+                        <th>Applied Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for application in applications %}
+                    <tr data-status="{{ application.status }}">
+                        <td>{{ application.applicant.get_full_name|default:application.applicant.username }}</td>
+                        <td><a href="{% url 'jobs:job_detail' application.job.pk %}">{{ application.job.title }}</a></td>
+                        <td>{{ application.applied_at|date:"M d, Y" }}</td>
+                        <td>
+                            <span class="status-badge status-{{ application.status }}">
+                                {{ application.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ application.resume.url }}" class="action-btn view-btn" target="_blank">Resume</a>
+                                <a href="#" class="action-btn edit-btn">Update Status</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-file-alt"></i>
+                <h3>No Applications Yet</h3>
+                <p>You haven't received any applications yet. Promote your jobs to attract more applicants.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Tab functionality
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
+    tabButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const tabId = button.getAttribute('data-tab');
+            
+            // Update active tab button
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            
+            // Show active tab content
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+                if (content.id === `${tabId}-tab`) {
+                    content.classList.add('active');
+                }
+            });
+        });
+    });
+    
+    // Status filter functionality
+    const statusFilter = document.getElementById('status-filter');
+    if (statusFilter) {
+        statusFilter.addEventListener('change', function() {
+            const status = this.value;
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                if (status === 'all' || row.getAttribute('data-status') === status) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

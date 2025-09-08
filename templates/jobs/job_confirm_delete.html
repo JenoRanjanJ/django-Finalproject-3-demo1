@@ -1,0 +1,53 @@
+<!-- templates/jobs/job_confirm_delete.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+    <div class="form-container">
+        <h1 class="page-title">Delete Job</h1>
+        
+        <div class="delete-confirmation">
+            <p>Are you sure you want to delete the job "<strong>{{ job.title }}</strong>" at <strong>{{ job.company }}</strong>?</p>
+            <p>This action cannot be undone and will also delete all applications associated with this job.</p>
+            
+            <div class="job-preview">
+                <h3>Job Details</h3>
+                <p><strong>Company:</strong> {{ job.company }}</p>
+                <p><strong>Location:</strong> {{ job.location }}</p>
+                <p><strong>Posted:</strong> {{ job.created_at|date:"M d, Y" }}</p>
+                <p><strong>Applications:</strong> {{ job.application_set.count }}</p>
+            </div>
+            
+            <form method="post" class="delete-form">
+                {% csrf_token %}
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-danger">Yes, Delete Job</button>
+                    <a href="{% url 'jobs:job_detail' job.pk %}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.delete-confirmation {
+    background: #fff8f8;
+    border: 1px solid #ffdddd;
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.job-preview {
+    background: white;
+    border: 1px solid #eee;
+    border-radius: 6px;
+    padding: 1rem;
+    margin: 1.5rem 0;
+}
+
+.delete-form {
+    margin-top: 1.5rem;
+}
+</style>
+{% endblock %}

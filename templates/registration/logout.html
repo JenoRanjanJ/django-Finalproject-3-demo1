@@ -1,0 +1,19 @@
+<!-- templates/registration/logout.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-form">
+        <h1 class="page-title">Logout</h1>
+        
+        <p>Are you sure you want to logout?</p>
+        
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Yes, Logout</button>
+            <a href="{% url 'jobs:job_list' %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
